@@ -25,7 +25,7 @@ public final class Tools {
     static final long MAX_BOX = 2_000_000L;
 
     static void msg(Minecraft mc, String s) {
-        mc.execute(() -> { if (mc.player != null) mc.player.displayClientMessage(Component.literal(s), true); });
+        mc.execute(() -> { if (mc.player != null) mc.player.sendSystemMessage(Component.literal(s)); });
     }
 
     static void submit(Minecraft mc, Job job) {

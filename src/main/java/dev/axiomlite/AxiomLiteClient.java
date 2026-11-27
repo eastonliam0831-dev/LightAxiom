@@ -1,6 +1,5 @@
 package dev.axiomlite;
 
-import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
@@ -11,7 +10,7 @@ import net.fabricmc.fabric.api.event.player.UseItemCallback;
 import net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.resources.Identifier;
@@ -23,7 +22,6 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.lwjgl.glfw.GLFW;
 
 public class AxiomLiteClient implements ClientModInitializer {
     static boolean active, wasAttack, wasUse;
@@ -33,22 +31,22 @@ public class AxiomLiteClient implements ClientModInitializer {
     static KeyMapping toggle, next, rUp, rDown, undo, redo, copy, paste, fill, clear;
 
     static KeyMapping key(String n, int k, KeyMapping.Category cat) {
-        return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.axiomlite." + n, InputConstants.Type.KEYSYM, k, cat));
+        return KeyMappingHelper.registerKeyMapping(new KeyMapping("key.axiomlite." + n, k, cat));
     }
 
     @Override
     public void onInitializeClient() {
         var cat = KeyMapping.Category.register(Identifier.fromNamespaceAndPath("axiomlite", "main"));
-        toggle = key("toggle", GLFW.GLFW_KEY_BACKSLASH, cat);
-        next = key("next", GLFW.GLFW_KEY_V, cat);
-        rUp = key("rup", GLFW.GLFW_KEY_RIGHT_BRACKET, cat);
-        rDown = key("rdown", GLFW.GLFW_KEY_LEFT_BRACKET, cat);
-        undo = key("undo", GLFW.GLFW_KEY_Z, cat);
-        redo = key("redo", GLFW.GLFW_KEY_X, cat);
-        copy = key("copy", GLFW.GLFW_KEY_C, cat);
-        paste = key("paste", GLFW.GLFW_KEY_B, cat);
-        fill = key("fill", GLFW.GLFW_KEY_G, cat);
-        clear = key("clear", GLFW.GLFW_KEY_H, cat);
+        toggle = key("toggle", 92, cat);
+        next = key("next", 86, cat);
+        rUp = key("rup", 93, cat);
+        rDown = key("rdown", 91, cat);
+        undo = key("undo", 90, cat);
+        redo = key("redo", 88, cat);
+        copy = key("copy", 67, cat);
+        paste = key("paste", 66, cat);
+        fill = key("fill", 71, cat);
+        clear = key("clear", 72, cat);
 
         ClientTickEvents.END_CLIENT_TICK.register(AxiomLiteClient::onTick);
         ClientPreAttackCallback.EVENT.register((c, p, n) -> active);
@@ -107,7 +105,7 @@ public class AxiomLiteClient implements ClientModInitializer {
         while (clear.consumeClick()) { if (selOk) Tools.fill(mc, pos1, pos2, Blocks.AIR.defaultBlockState()); }
         while (paste.consumeClick()) { if (hit != null) Tools.paste(mc, hit.getBlockPos().above()); }
 
-        boolean free = mc.screen == null && mc.mouseHandler.isMouseGrabbed();
+        boolean free = mc.mouseHandler.isMouseGrabbed();
         boolean atk = free && mc.options.keyAttack.isDown();
         boolean use = free && mc.options.keyUse.isDown();
 
@@ -138,22 +136,22 @@ public class AxiomLiteClient implements ClientModInitializer {
         }
     }
 
-    static void hud(GuiGraphics g, net.minecraft.client.DeltaTracker dt) {
+    static void hud(GuiGraphicsExtractor g, net.minecraft.client.DeltaTracker dt) {
         if (!active) return;
         var mc = Minecraft.getInstance();
         int x = 4, y = 30, w = 150, h = 22 + Tools.Tool.values().length * 12 + 40;
         g.fill(x, y, x + w, y + h, 0xCC1E1E1E);
         g.fill(x, y, x + w, y + 14, 0xFF2D2D2D);
-        g.drawString(mc.font, "Axiom Lite - Editor", x + 4, y + 3, 0xFFFFFFFF);
+        g.text(mc.font, "Axiom Lite - Editor", x + 4, y + 3, 0xFFFFFFFF, true);
         int ty = y + 20;
         for (Tools.Tool t : Tools.Tool.values()) {
             boolean sel = t == tool;
             if (sel) g.fill(x + 2, ty - 1, x + w - 2, ty + 10, 0xFF3C8527);
-            g.drawString(mc.font, t.name(), x + 8, ty, sel ? 0xFFFFFFFF : 0xFFAAAAAA);
+            g.text(mc.font, t.name(), x + 8, ty, sel ? 0xFFFFFFFF : 0xFFAAAAAA, true);
             ty += 12;
         }
-        g.drawString(mc.font, "Radius: " + radius + "  ([ ])", x + 6, ty + 4, 0xFFFFFFFF);
+        g.text(mc.font, "Radius: " + radius + "  ([ ])", x + 6, ty + 4, 0xFFFFFFFF, true);
         String sel = (pos1 != null && pos2 != null) ? "Sel: set" : "Sel: L/R click";
-        g.drawString(mc.font, tool == Tools.Tool.MARQUEE ? sel : "Undo Z  Redo X", x + 6, ty + 16, 0xFFAAAAAA);
+        g.text(mc.font, tool == Tools.Tool.MARQUEE ? sel : "Undo Z  Redo X", x + 6, ty + 16, 0xFFAAAAAA, true);
     }
 }
