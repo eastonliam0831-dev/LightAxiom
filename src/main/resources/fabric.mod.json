@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "axiomlite",
+  "version": "${version}",
+  "name": "Axiom Lite",
+  "description": "Lightweight client-side world editor: dig, carve, build, paint, smooth, marquee fill/copy/paste, undo/redo. Singleplayer only.",
+  "authors": ["you"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": { "client": ["dev.axiomlite.AxiomLiteClient"] },
+  "depends": {
+    "fabricloader": ">=0.19.5",
+    "minecraft": "~26.3",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}
